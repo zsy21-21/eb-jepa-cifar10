@@ -1,0 +1,49 @@
+# Mac (M4 / MPS) 300 轮长跑 —— 续训配置
+# 用法: 见 docs/reproduce.md §3；与 mac_full.yaml 同一条命令，只把 --fname 换成这个文件
+# 说明: 与 mac_full.yaml 超参一致；仅打开 load_model，并把 model_folder 指向上次实验的目录。
+
+meta:
+  seed: 42
+  device: mps          # auto / cuda / mps / cpu
+  # 续训开关：从 model_folder 下的 latest.pth.tar 恢复骨干/优化器/探针
+  load_model: true
+  load_checkpoint: latest.pth.tar
+  model_folder: <eb_jepa>/checkpoints/image_jepa/<dev_时间>/resnet_vicreg_proj_bs64_ep300_ph512_po512_std1.0_cov80.0_seed42
+
+data:
+  dataset: cifar10
+  batch_size: 64
+  num_workers: 0
+
+model:
+  type: resnet         # resnet / vit_s / vit_b / vit_l
+  patch_size: 2
+  use_projector: true
+  proj_hidden_dim: 512
+  proj_output_dim: 512
+
+loss:
+  type: vicreg         # vicreg / bcs
+  std_coeff: 1.0
+  cov_coeff: 80.0
+  lmbd: 10.0
+
+optim:
+  epochs: 300
+  # 原默认 batch256/lr0.3；batch64 按线性缩放 -> lr 0.075
+  lr: 0.075
+  weight_decay: 1.0e-4
+  warmup_epochs: 10
+  warmup_start_lr: 3.0e-5
+  min_lr: 0.0
+
+logging:
+  log_wandb: false
+  wandb_group:
+  log_every: 1
+  save_every: 50       # 每 50 轮存一次，latest 始终覆盖
+  tqdm_silent: false
+
+training:
+  use_amp: false
+  dtype: float16

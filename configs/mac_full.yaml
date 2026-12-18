@@ -1,0 +1,44 @@
+# Mac (M4 / MPS) 300 轮长跑配置
+# 用法: caffeinate -i .venv/bin/python -m examples.image_jepa.main --fname examples/image_jepa/cfgs/mac_full.yaml
+
+meta:
+  seed: 42
+  device: mps          # auto / cuda / mps / cpu
+
+data:
+  dataset: cifar10
+  batch_size: 64
+  num_workers: 0
+
+model:
+  type: resnet         # resnet / vit_s / vit_b / vit_l
+  patch_size: 2
+  use_projector: true
+  proj_hidden_dim: 512
+  proj_output_dim: 512
+
+loss:
+  type: vicreg         # vicreg / bcs
+  std_coeff: 1.0
+  cov_coeff: 80.0
+  lmbd: 10.0
+
+optim:
+  epochs: 300
+  # 原默认 batch256/lr0.3；batch64 按线性缩放 -> lr 0.075
+  lr: 0.075
+  weight_decay: 1.0e-4
+  warmup_epochs: 10
+  warmup_start_lr: 3.0e-5
+  min_lr: 0.0
+
+logging:
+  log_wandb: false
+  wandb_group:
+  log_every: 1
+  save_every: 50       # 每 50 轮存一次，latest 始终覆盖
+  tqdm_silent: false
+
+training:
+  use_amp: false
+  dtype: float16

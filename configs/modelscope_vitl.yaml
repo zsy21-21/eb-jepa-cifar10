@@ -1,0 +1,52 @@
+# 魔搭 ModelScope A10 (24G 显存) ViT-L/300M 自训配置
+# 启动:
+#   export EBJEPA_DSETS=/mnt/workspace/data
+#   python -m examples.image_jepa.main --fname examples/image_jepa/cfgs/modelscope_vitl.yaml
+# 续训(中断后从 latest.pth.tar 接着跑):
+#   在 meta 下加: model_folder: <checkpoint 目录>  load_model: true
+
+meta:
+  seed: 42
+  device: cuda          # auto / cuda / mps / cpu
+  # 续训时取消下面注释并填 checkpoint 目录:
+  # model_folder: /mnt/workspace/checkpoints/vitl_run1
+  # load_model: true
+  # load_checkpoint: latest.pth.tar
+
+data:
+  dataset: cifar10
+  batch_size: 128
+  num_workers: 4
+
+model:
+  type: vit_l           # resnet / vit_s / vit_b / vit_l
+  patch_size: 8
+  use_projector: true
+  proj_hidden_dim: 512
+  proj_output_dim: 512
+
+loss:
+  type: vicreg          # vicreg / bcs
+  std_coeff: 1.0
+  cov_coeff: 80.0
+  lmbd: 10.0
+
+optim:
+  epochs: 300           # 2026-12-17 已改为 300 轮，与本机 resnet 那趟对齐
+  # 原默认 batch256/lr0.3；batch128 线性缩放 -> lr 0.15
+  lr: 0.15
+  weight_decay: 1.0e-4
+  warmup_epochs: 10
+  warmup_start_lr: 3.0e-5
+  min_lr: 0.0
+
+logging:
+  log_wandb: false
+  wandb_group:
+  log_every: 1
+  save_every: 20        # 每 20 轮存一次，latest 始终覆盖
+  tqdm_silent: false
+
+training:
+  use_amp: true
+  dtype: bfloat16
