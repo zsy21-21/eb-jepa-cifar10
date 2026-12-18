@@ -139,7 +139,14 @@ model = ImageSSL(vit, features_dim=1024, proj_hidden_dim=512, proj_output_dim=51
 - ResNet-18 存档里还有 `epoch_50 / 100 / 150 / 200 / 250.pth.tar`
 - ViT-L 存档每 20 轮一份：`epoch_20 … epoch_280`
 
-（下载地址：见仓库 Releases / 魔搭模型库。）
+**权重下载（魔搭 ModelScope 模型库）：** <https://modelscope.cn/models/zsy0515/eb-jepa-cifar10>
+
+| 模型 | 仓库内路径 | 直链 |
+|---|---|---|
+| ResNet-18 | `weights/resnet18/latest.pth.tar` | <https://modelscope.cn/models/zsy0515/eb-jepa-cifar10/resolve/master/weights/resnet18/latest.pth.tar> |
+| ViT-L 300M | `weights/vitl300m/latest.pth.tar` | 上传中，稍后更新 |
+
+两份权重都只放了最终的 `latest.pth.tar`（epoch 299）。ResNet-18 的这份在工作区实测可加载复现 89.48%；ViT-L 300M 的将从云端训练目录取出后补传。
 
 ## 引用与致谢
 
